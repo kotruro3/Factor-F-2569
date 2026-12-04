@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบคำนวณค่า Factor F งานก่อสร้างของทางราชการ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #d8dee9;
+      --border-strong: #94a3b8;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #1e3a8a;
+      --brand-hover: #172554;
+      --brand-light: #eff6ff;
+      --brand-border: #bfdbfe;
+      --accent: #0284c7;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--brand);
+      color: #ffffff;
+      border-bottom: 3px solid #eab308;
+      padding: var(--space-5) var(--space-6);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .header-title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-title-group p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #dbeafe;
+    }
+
+    .header-meta {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #f8fafc;
+      text-align: right;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 992px) {
+      .container {
+        grid-template-columns: 440px 1fr;
+        align-items: start;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: var(--space-5);
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .form-hint {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .select-input,
+    .number-input {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 16px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .number-input {
+      font-size: 18px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .select-input:focus,
+    .number-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+    }
+
+    /* Category Radio Tabs */
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .cat-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.15s ease;
+      font-weight: 500;
+    }
+
+    .cat-option:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .cat-option.active {
+      background: var(--brand-light);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .cat-option input[type="radio"] {
+      accent-color: var(--brand);
+      width: 17px;
+      height: 17px;
+      margin: 0;
+    }
+
+    /* Rain Sub-options */
+    .sub-group {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .sub-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .sub-btn {
+      font-family: var(--font);
+      font-size: 13.5px;
+      padding: 8px 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .sub-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* Parameter Badges */
+    .param-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--space-3);
+      font-size: 13px;
+      margin-bottom: var(--space-5);
+    }
+
+    .param-item {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+    }
+
+    .param-item strong {
+      color: var(--ink);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Result KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .kpi-box {
+      padding: var(--space-4);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .kpi-box.highlight {
+      background: var(--brand-light);
+      border-color: var(--brand-border);
+    }
+
+    .kpi-box.total-highlight {
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .kpi-box.highlight .kpi-value {
+      color: var(--brand);
+    }
+
+    .kpi-box.total-highlight .kpi-value {
+      color: var(--success);
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Formula & Step Box */
+    .formula-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 6px;
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .formula-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--brand);
+      margin: 0 0 var(--space-2) 0;
+    }
+
+    .formula-equation {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: var(--space-3);
+      color: var(--ink);
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .step-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.bracket-row {
+      background: #fef9c3;
+      font-weight: 700;
+    }
+
+    tr.exact-row {
+      background: #dcfce7;
+      font-weight: 700;
+    }
+
+    .active-col {
+      background: rgba(30, 58, 138, 0.06);
+      font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-6) var(--space-4);
+      color: var(--muted);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+    }
+
+    .empty-state p {
+      margin: 4px 0 0;
+      font-size: 14px;
+    }
+
+    /* A4 Report Sheet */
+    .a4-preview-wrapper {
+      background: #cbd5e1;
+      padding: var(--space-5);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      padding: 16mm 18mm;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .a4-header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .a4-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .a4-header p {
+      margin: 3px 0 0;
+      font-size: 13px;
+    }
+
+    .a4-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      border: none;
+    }
+
+    .a4-meta-table td {
+      padding: 4px 6px;
+      border: none;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    .a4-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .a4-summary-table th,
+    .a4-summary-table td {
+      border: 1px solid #000;
+      padding: 8px 10px;
+      font-size: 13.5px;
+    }
+
+    .a4-summary-table th {
+      background: #f1f5f9;
+      text-align: center;
+    }
+
+    .a4-summary-table td.text-left {
+      text-align: left;
+    }
+
+    .a4-summary-table td.text-center {
+      text-align: center;
+    }
+
+    .a4-summary-table tr.total-row td {
+      font-weight: 700;
+      background: #f8fafc;
+      font-size: 14.5px;
+    }
+
+    .a4-interp-box {
+      border: 1px solid #000;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .a4-interp-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+    }
+
+    /* Code Drawer */
+    details.code-drawer {
+      margin-top: var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+    }
+
+    details.code-drawer summary {
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--brand);
+      font-size: 14px;
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      border-radius: 0 0 8px 8px;
+      line-height: 1.5;
+    }
+
+    /* Print Media Query for Direct A4 Output */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .container {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      .a4-preview-wrapper {
+        background: none;
+        padding: 0;
+      }
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-title-group">
+        <h1>ระบบคำนวณค่า Factor F งานก่อสร้างของทางราชการ</h1>
+        <p>คำนวณเทียบอัตราส่วน (Linear Interpolation) และผลรวมราคากลางตามเกณฑ์กรมบัญชีกลาง</p>
+      </div>
+      <div class="header-meta">
+        <div><strong>อ้างอิงหนังสือกรมบัญชีกลาง ด่วนที่สุด ที่ กค 0433.2/ว 451</strong></div>
+        <div>ลงวันที่ 26 มิถุนายน 2569 (หน้า 1/12)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Input & Reference Table -->
+    <section class="no-print">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. เลือกตารางและกรอกค่างานต้นทุน</h2>
+        </div>
+
+        <div class="param-strip" aria-label="เกณฑ์มาตรฐานตามตาราง">
+          <div class="param-item"><span>เงินล่วงหน้า:</span> <strong>0 %</strong></div>
+          <div class="param-item"><span>ดอกเบี้ยเงินกู้:</span> <strong>6 % ต่อปี</strong></div>
+          <div class="param-item"><span>เงินประกันผลงาน:</span> <strong>0 %</strong></div>
+          <div class="param-item"><span>ภาษีมูลค่าเพิ่ม (VAT):</span> <strong>7 %</strong></div>
+        </div>
+
+        <!-- Category Selection -->
+        <div class="form-group">
+          <label class="form-label">ประเภทตาราง Factor F และวงเงินควบคุม</label>
+          <div class="category-grid" id="categoryGroup">
+            <label class="cat-option active" data-cat="road">
+              <input type="radio" name="category" value="road" checked>
+              <div>
+                <span style="display: block;">ตาราง Factor F งานก่อสร้างทาง</span>
+                <small class="budget-limit-badge" style="display: inline-block; font-size: 11px; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; margin-top: 4px; font-weight: 600;">
+                  วงเงินต้นทุนสูงสุด 30 ล้านบาท
+                </small>
+              </div>
+            </label>
+            <label class="cat-option" data-cat="building">
+              <input type="radio" name="category" value="building">
+              <div>
+                <span style="display: block;">ตาราง Factor F งานก่อสร้างอาคาร</span>
+                <small class="budget-limit-badge" style="display: inline-block; font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; margin-top: 4px; font-weight: 600;">
+                  วงเงินต้นทุนสูงสุด 20 ล้านบาท
+                </small>
+              </div>
+            </label>
+            <label class="cat-option" data-cat="bridge">
+              <input type="radio" name="category" value="bridge">
+              <div>
+                <span style="display: block;">ตาราง Factor F งานก่อสร้างสะพานและท่อเหลี่ยม</span>
+                <small class="budget-limit-badge" style="display: inline-block; font-size: 11px; background: #f0fdf4; color: #166534; padding: 2px 6px; border-radius: 4px; margin-top: 4px; font-weight: 600;">
+                  วงเงินต้นทุนสูงสุด 10 ล้านบาท
+                </small>
+              </div>
+            </label>
+          </div>
+
+          <!-- Sub-option for Road construction -->
+          <div class="sub-group" id="roadRainGroup">
+            <label class="form-label" style="margin-bottom:4px; font-size:13.5px;">เลือกพื้นที่ (สำหรับงานก่อสร้างทาง)</label>
+            <div class="sub-options">
+              <button type="button" class="sub-btn active" data-col="normal">พื้นที่ปกติ</button>
+              <button type="button" class="sub-btn" data-col="rain1">ฝนชุก 1</button>
+              <button type="button" class="sub-btn" data-col="rain2">ฝนชุก 2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Cost Input (Only required input from user) -->
+        <div class="form-group">
+          <label class="form-label" for="directCostInput">กรอกค่างานต้นทุน (บาท)</label>
+          <input
+            type="text"
+            id="directCostInput"
+            class="number-input"
+            inputmode="decimal"
+            placeholder="เช่น 7,500,000.00"
+            autocomplete="off"
+          >
+          <span class="form-hint" id="costInMillionHint">คิดเป็นค่างาน (ทุน): 0.000000 ล้านบาท</span>
+          <div id="limitAlertBox" style="display: none; margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; line-height: 1.4;"></div>
+        </div>
+      </div>
+
+      <!-- Reference Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="refTableTitle">ตารางอ้างอิง: งานก่อสร้างทาง</h2>
+        </div>
+        <div class="table-wrap">
+          <table id="refTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <span class="form-hint" style="margin-top:8px;">
+          * แถบสีเหลืองแสดงช่วงค่างาน (ทุน) ที่ใช้คำนวณ Interpolation / แถบสีเขียวแสดงค่าที่ตรงกับตารางพอดี
+        </span>
+      </div>
+    </section>
+
+    <!-- Right Column: Interpolation Result, Code & A4 PDF Report -->
+    <section>
+      <!-- Live Calculation & Interpolation Breakdown -->
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">2. ผลการคำนวณ Factor F และผลรวมราคากลาง</h2>
+        </div>
+
+        <div id="emptyResultState" class="empty-state">
+          <strong>ยังไม่ได้ระบุค่างานต้นทุน</strong>
+          <p>กรุณากรอก "ค่างานต้นทุน (บาท)" ทางด้านซ้าย เพื่อคำนวณค่า Factor F (Interpolate) และผลรวมราคากลางอัตโนมัติ</p>
+        </div>
+
+        <div id="activeResultContainer" style="display: none;">
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">ค่างานต้นทุน (A)</div>
+              <div class="kpi-value" id="kpiCostBaht">0.00</div>
+              <div class="kpi-sub" id="kpiCostMillion">0.0000 ล้านบาท</div>
+            </div>
+            <div class="kpi-box highlight">
+              <div class="kpi-label">Factor F ที่ได้ (ทศนิยม 4 ตำแหน่ง)</div>
+              <div class="kpi-value" id="kpiFactorF">0.0000</div>
+              <div class="kpi-sub" id="kpiFactorNoVat">รวมในรูป Factor: 0.0000</div>
+            </div>
+            <div class="kpi-box total-highlight">
+              <div class="kpi-label">ผลรวมค่างานก่อสร้าง / ราคากลาง</div>
+              <div class="kpi-value" id="kpiTotalBaht">0.00</div>
+              <div class="kpi-sub">ค่างานต้นทุน × Factor F (บาท)</div>
+            </div>
+          </div>
+
+          <!-- Interpolation Formula Breakdown -->
+          <div class="formula-panel">
+            <h3 class="formula-title">รายละเอียดการเทียบบัญญัติไตรยางศ์ (Linear Interpolation)</h3>
+            <div class="formula-equation">
+              สูตร: Factor F = D − [ ((D − E) × (A − B)) / (C − B) ]
+            </div>
+            <ul class="step-list" id="interpStepsList"></ul>
+          </div>
+        </div>
+
+        <!-- Collapsible Interpolation Code Reference -->
+        <details class="code-drawer">
+          <summary>ดูฟังก์ชัน CODE การคำนวณ INTERPOLATE (JavaScript)</summary>
+          <pre class="code-block"><code>/**
+ * ฟังก์ชันคำนวณค่า Factor F ด้วยวิธี Linear Interpolation ตามหลักเกณฑ์ราคากลางงานก่อสร้างราชการ
+ * สูตร: Factor = D - [ ((D - E) * (A - B)) / (C - B) ]
+ * @param {number} costBaht - ค่างานต้นทุน (บาท) เช่น 7500000
+ * @param {Array<{costM: number, factorNoVat: number, factorF: number}>} tableRows - ตารางอ้างอิง
+ */
+function interpolateFactorF(costBaht, tableRows) {
+  const A = costBaht;
+  const firstRow = tableRows[0];
+  const lastRow = tableRows[tableRows.length - 1];
+
+  // กรณีค่างานต้นทุนไม่เกินเกณฑ์ต่ำสุดของตาราง
+  if (A <= firstRow.costM * 1e6) {
+    return { factorF: firstRow.factorF, factorNoVat: firstRow.factorNoVat, mode: 'MIN_BOUND' };
+  }
+  // กรณีค่างานต้นทุนเกินเกณฑ์สูงสุดในหน้าตารางที่ตัดตอนมา
+  if (A >= lastRow.costM * 1e6) {
+    return { factorF: lastRow.factorF, factorNoVat: lastRow.factorNoVat, mode: 'MAX_BOUND' };
+  }
+
+  // ค้นหาช่วงค่างานต้นทุน B (เกณฑ์ต่ำ) และ C (เกณฑ์สูง)
+  for (let i = 0; i < tableRows.length - 1; i++) {
+    const low = tableRows[i];
+    const high = tableRows[i + 1];
+    const B = low.costM * 1e6;
+    const C = high.costM * 1e6;
+
+    if (A === B) {
+      return { factorF: low.factorF, factorNoVat: low.factorNoVat, mode: 'EXACT' };
+    }
+    if (A > B && A < C) {
+      const D = low.factorF;
+      const E = high.factorF;
+      const rawFactorF = D - (((D - E) * (A - B)) / (C - B));
+      const factorF = Number(rawFactorF.toFixed(4)); // ปัดเศษทศนิยม 4 ตำแหน่ง
+
+      const D_noVat = low.factorNoVat;
+      const E_noVat = high.factorNoVat;
+      const factorNoVat = Number((D_noVat - (((D_noVat - E_noVat) * (A - B)) / (C - B))).toFixed(4));
+
+      return {
+        factorF,
+        factorNoVat,
+        totalConstructionCost: A * factorF,
+        params: { A, B, C, D, E }
+      };
+    }
+  }
+}</code></pre>
+        </details>
+      </div>
+
+      <!-- A4 Document Preview & PDF Download Card -->
+      <div class="card">
+        <div class="card-header no-print">
+          <h2 class="card-title">3. เอกสารสรุปผลการคำนวณ (ขนาด A4)</h2>
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+              ดาวน์โหลด PDF (ขนาด A4)
+            </button>
+            <button type="button" class="btn btn-secondary" id="printA4Btn">
+              พิมพ์เอกสาร A4
+            </button>
+          </div>
+        </div>
+
+        <div class="a4-preview-wrapper">
+          <div class="a4-sheet" id="a4ReportSheet">
+            <div class="a4-header">
+              <h2>ใบสรุปการคำนวณค่า Factor F และราคากลางงานก่อสร้างของทางราชการ</h2>
+              <p>อ้างอิงตาราง Factor F ตามหนังสือกรมบัญชีกลาง ด่วนที่สุด ที่ กค 0433.2/ว 451 ลงวันที่ 26 มิถุนายน 2569</p>
+            </div>
+
+            <table class="a4-meta-table">
+              <tbody>
+                <tr>
+                  <td style="width: 55%;"><strong>ประเภทตารางงานก่อสร้าง:</strong> <span id="a4CategoryName">งานก่อสร้างทาง (พื้นที่ปกติ)</span></td>
+                  <td style="width: 45%;"><strong>วันที่คำนวณ:</strong> <span id="a4CalcDate">-</span></td>
+                </tr>
+                <tr>
+                  <td><strong>อัตราเงินค่าจ้างล่วงหน้า:</strong> 0 % | <strong>อัตราเงินประกันผลงาน:</strong> 0 %</td>
+                  <td><strong>อัตราดอกเบี้ยเงินกู้:</strong> 6 % ต่อปี | <strong>ภาษีมูลค่าเพิ่ม (VAT):</strong> 7 %</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Interpolation Box inside A4 -->
+            <div class="a4-interp-box">
+              <h4>1. การคำนวณหาค่า Factor F (การเทียบอัตราส่วน Linear Interpolation)</h4>
+              <div id="a4InterpDetail">
+                กรุณากรอกค่างานต้นทุนเพื่อแสดงขั้นตอนการคำนวณค่า Factor F
+              </div>
+            </div>
+
+            <!-- Summary Calculation Table inside A4 -->
+            <h4 style="margin: 0 0 8px 0; font-size: 14px;">2. ตารางสรุปผลการคำนวณค่างานก่อสร้าง (ราคากลาง)</h4>
+            <table class="a4-summary-table">
+              <thead>
+                <tr>
+                  <th style="width: 10%;">ลำดับ</th>
+                  <th style="width: 55%;">รายการ</th>
+                  <th style="width: 35%;">จำนวนเงิน / ค่าที่ได้</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-center">1</td>
+                  <td class="text-left">ค่างานต้นทุน (Direct Cost : A)</td>
+                  <td id="a4RowDirectCost">0.00 บาท</td>
+                </tr>
+                <tr>
+                  <td class="text-center">2</td>
+                  <td class="text-left">ค่า Factor (ไม่รวมภาษีมูลค่าเพิ่ม : รวมในรูป Factor)</td>
+                  <td id="a4RowFactorNoVat">0.0000</td>
+                </tr>
+                <tr>
+                  <td class="text-center">3</td>
+                  <td class="text-left">ค่างานก่อสร้างไม่รวมภาษีมูลค่าเพิ่ม (รายการที่ 1 × รายการที่ 2)</td>
+                  <td id="a4RowCostNoVat">0.00 บาท</td>
+                </tr>
+                <tr>
+                  <td class="text-center">4</td>
+                  <td class="text-left"><strong>ค่า Factor F ที่ใช้คำนวณ (รวม VAT 7%)</strong></td>
+                  <td id="a4RowFactorF"><strong>0.0000</strong></td>
+                </tr>
+                <tr>
+                  <td class="text-center">5</td>
+                  <td class="text-left">ค่าอำนวยการ ดอกเบี้ย กำไร และภาษีมูลค่าเพิ่ม (รายการที่ 6 − รายการที่ 1)</td>
+                  <td id="a4RowOverhead">0.00 บาท</td>
+                </tr>
+                <tr class="total-row">
+                  <td class="text-center">6</td>
+                  <td class="text-left">ผลรวมค่างานก่อสร้างทั้งสิ้น / ราคากลาง (รายการที่ 1 × รายการที่ 4)</td>
+                  <td id="a4RowTotalCost">0.00 บาท</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Reference Bracket Table in A4 -->
+            <h4 style="margin: 0 0 8px 0; font-size: 14px;">3. ข้อมูลจากตารางอ้างอิง (หน้า 1/12)</h4>
+            <table class="a4-summary-table" id="a4RefTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ข้อมูลตาราง Factor F จากไฟล์ที่อัปโหลด:
+     * หนังสือกรมบัญชีกลาง ด่วนที่สุด ที่ กค 0433.2/ว 451 ลงวันที่ 26 มิถุนายน 2569 (หน้า 1/12)
+     * เงื่อนไข: เงินล่วงหน้า 0%, ประกันผลงาน 0%, ดอกเบี้ย 6% ต่อปี, VAT 7%
+     */
+    const FACTOR_TABLES = {
+      road: {
+        title: 'ตาราง Factor F งานก่อสร้างทาง',
+        columns: {
+          normal: { label: 'พื้นที่ปกติ', key: 'factorF_normal' },
+          rain1: { label: 'ฝนชุก 1', key: 'factorF_rain1' },
+          rain2: { label: 'ฝนชุก 2', key: 'factorF_rain2' }
+        },
+        rows: [
+          { label: '≤ 5', costM: 5, factorNoVat: 1.2733, factorF_normal: 1.3624, factorF_rain1: 1.3821, factorF_rain2: 1.4018 },
+          { label: '10', costM: 10, factorNoVat: 1.2258, factorF_normal: 1.3116, factorF_rain1: 1.3319, factorF_rain2: 1.3522 },
+          { label: '20', costM: 20, factorNoVat: 1.1713, factorF_normal: 1.2532, factorF_rain1: 1.2715, factorF_rain2: 1.2897 },
+          { label: '30', costM: 30, factorNoVat: 1.1405, factorF_normal: 1.2203, factorF_rain1: 1.2367, factorF_rain2: 1.2531 }
+        ]
+      },
+      building: {
+        title: 'ตาราง Factor F งานก่อสร้างอาคาร',
+        rows: [
+          { label: '≤ 0.5', costM: 0.5, factorNoVat: 1.2218, factorF: 1.3073 },
+          { label: '1', costM: 1, factorNoVat: 1.2196, factorF: 1.3049 },
+          { label: '2', costM: 2, factorNoVat: 1.2182, factorF: 1.3034 },
+          { label: '5', costM: 5, factorNoVat: 1.2152, factorF: 1.3002 },
+          { label: '10', costM: 10, factorNoVat: 1.2096, factorF: 1.2942 },
+          { label: '15', costM: 15, factorNoVat: 1.1700, factorF: 1.2519 },
+          { label: '20', costM: 20, factorNoVat: 1.1698, factorF: 1.2516 }
+        ]
+      },
+      bridge: {
+        title: 'ตาราง Factor F งานก่อสร้างสะพานและท่อเหลี่ยม',
+        rows: [
+          { label: '≤ 5', costM: 5, factorNoVat: 1.1945, factorF: 1.2781 },
+          { label: '10', costM: 10, factorNoVat: 1.1631, factorF: 1.2445 }
+        ]
+      }
+    };
+
+    const state = {
+      category: 'road',
+      roadColumn: 'normal',
+      directCostBaht: null
+    };
+
+    // Formatters
+    const fmtCurrency = (num) => {
+      if (num === null || isNaN(num)) return '0.00';
+      return num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const fmtFactor = (num) => {
+      if (num === null || isNaN(num)) return '0.0000';
+      return num.toFixed(4);
+    };
+
+    // Get normalized rows for currently selected category & sub-column
+    function getNormalizedRows() {
+      const catData = FACTOR_TABLES[state.category];
+      if (state.category === 'road') {
+        const colKey = catData.columns[state.roadColumn].key;
+        return catData.rows.map(r => ({
+          label: r.label,
+          costM: r.costM,
+          factorNoVat: r.factorNoVat,
+          factorF: r[colKey]
+        }));
+      }
+      return catData.rows.map(r => ({
+        label: r.label,
+        costM: r.costM,
+        factorNoVat: r.factorNoVat,
+        factorF: r.factorF
+      }));
+    }
+
+    // Core Linear Interpolation Logic
+    function calculateFactorF(costBaht, rows) {
+      if (costBaht === null || isNaN(costBaht) || costBaht <= 0) {
+        return null;
+      }
+
+      const A = costBaht;
+      const first = rows[0];
+      const last = rows[rows.length - 1];
+      const minBaht = first.costM * 1e6;
+      const maxBaht = last.costM * 1e6;
+
+      if (A <= minBaht) {
+        return {
+          mode: 'MIN_BOUND',
+          A,
+          factorF: first.factorF,
+          factorNoVat: first.factorNoVat,
+          exactIndex: 0,
+          bracketIndices: [0]
+        };
+      }
+
+      for (let i = 0; i < rows.length; i++) {
+        const rowBaht = rows[i].costM * 1e6;
+        if (Math.abs(A - rowBaht) < 0.005) {
+          return {
+            mode: 'EXACT',
+            A,
+            factorF: rows[i].factorF,
+            factorNoVat: rows[i].factorNoVat,
+            exactIndex: i,
+            bracketIndices: [i]
+          };
+        }
+      }
+
+      if (A > maxBaht) {
+        return {
+          mode: 'MAX_BOUND',
+          A,
+          factorF: last.factorF,
+          factorNoVat: last.factorNoVat,
+          exactIndex: rows.length - 1,
+          bracketIndices: [rows.length - 1]
+        };
+      }
+
+      for (let i = 0; i < rows.length - 1; i++) {
+        const low = rows[i];
+        const high = rows[i + 1];
+        const B = low.costM * 1e6;
+        const C = high.costM * 1e6;
+
+        if (A > B && A < C) {
+          const D = low.factorF;
+          const E = high.factorF;
+          const diffFactor = D - E;
+          const diffCost = A - B;
+          const spanCost = C - B;
+          const rawFactorF = D - ((diffFactor * diffCost) / spanCost);
+          const factorF = Number(rawFactorF.toFixed(4));
+
+          const D_nv = low.factorNoVat;
+          const E_nv = high.factorNoVat;
+          const rawFactorNoVat = D_nv - (((D_nv - E_nv) * diffCost) / spanCost);
+          const factorNoVat = Number(rawFactorNoVat.toFixed(4));
+
+          return {
+            mode: 'INTERPOLATED',
+            A,
+            B,
+            C,
+            D,
+            E,
+            rawFactorF,
+            factorF,
+            factorNoVat,
+            bracketIndices: [i, i + 1]
+          };
+        }
+      }
+      return null;
+    }
+
+    // Render Reference Table & Highlight Active Bracket
+    function renderReferenceTables(calcResult) {
+      const catData = FACTOR_TABLES[state.category];
+      document.getElementById('refTableTitle').textContent = catData.title;
+
+      const refThead = document.querySelector('#refTable thead');
+      const refTbody = document.querySelector('#refTable tbody');
+      const a4Thead = document.querySelector('#a4RefTable thead');
+      const a4Tbody = document.querySelector('#a4RefTable tbody');
+
+      let headHtml = '';
+      if (state.category === 'road') {
+        headHtml = `
+          <tr>
+            <th>ค่างาน (ทุน)<br>(ล้านบาท)</th>
+            <th>รวมในรูป<br>Factor</th>
+            <th class="${state.roadColumn === 'normal' ? 'active-col' : ''}">Factor F<br>(ปกติ)</th>
+            <th class="${state.roadColumn === 'rain1' ? 'active-col' : ''}">Factor F<br>ฝนชุก 1</th>
+            <th class="${state.roadColumn === 'rain2' ? 'active-col' : ''}">Factor F<br>ฝนชุก 2</th>
+          </tr>
+        `;
+      } else {
+        headHtml = `
+          <tr>
+            <th>ค่างาน (ทุน) (ล้านบาท)</th>
+            <th>รวมในรูป Factor</th>
+            <th class="active-col">Factor F</th>
+          </tr>
+        `;
+      }
+      refThead.innerHTML = headHtml;
+      a4Thead.innerHTML = headHtml;
+
+      let bodyHtml = '';
+      catData.rows.forEach((r, idx) => {
+        let rowClass = '';
+        if (calcResult) {
+          if (calcResult.mode === 'INTERPOLATED' && calcResult.bracketIndices.includes(idx)) {
+            rowClass = 'bracket-row';
+          } else if ((calcResult.mode === 'EXACT' || calcResult.mode === 'MIN_BOUND' || calcResult.mode === 'MAX_BOUND') && calcResult.exactIndex === idx) {
+            rowClass = 'exact-row';
+          }
+        }
+
+        if (state.category === 'road') {
+          bodyHtml += `
+            <tr class="${rowClass}">
+              <td>${r.label}</td>
+              <td>${r.factorNoVat.toFixed(4)}</td>
+              <td class="${state.roadColumn === 'normal' ? 'active-col' : ''}">${r.factorF_normal.toFixed(4)}</td>
+              <td class="${state.roadColumn === 'rain1' ? 'active-col' : ''}">${r.factorF_rain1.toFixed(4)}</td>
+              <td class="${state.roadColumn === 'rain2' ? 'active-col' : ''}">${r.factorF_rain2.toFixed(4)}</td>
+            </tr>
+          `;
+        } else {
+          bodyHtml += `
+            <tr class="${rowClass}">
+              <td>${r.label}</td>
+              <td>${r.factorNoVat.toFixed(4)}</td>
+              <td class="active-col">${r.factorF.toFixed(4)}</td>
+            </tr>
+          `;
+        }
+      });
+
+      refTbody.innerHTML = bodyHtml;
+      a4Tbody.innerHTML = bodyHtml;
+    }
+
+    // Main UI Update
+    function updateCalculationUI() {
+      const rows = getNormalizedRows();
+      const calc = calculateFactorF(state.directCostBaht, rows);
+      const limits = { road: 30, building: 20, bridge: 10 };
+      const currentLimit = limits[state.category];
+
+      // Update Category Label in A4
+      let fullCatName = FACTOR_TABLES[state.category].title;
+      if (state.category === 'road') {
+        fullCatName += ` (${FACTOR_TABLES.road.columns[state.roadColumn].label})`;
+      }
+      fullCatName += ` (วงเงินต้นทุนสูงสุดไม่เกิน ${currentLimit} ล้านบาท)`;
+      document.getElementById('a4CategoryName').textContent = fullCatName;
+
+      // Update Hint
+      const costM = state.directCostBaht ? (state.directCostBaht / 1e6) : 0;
+      document.getElementById('costInMillionHint').textContent =
+        `คิดเป็นค่างาน (ทุน): ${costM.toLocaleString('th-TH', { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ล้านบาท`;
+
+      // Update Limit Warning / Status Info
+      const alertBox = document.getElementById('limitAlertBox');
+      const maxFactorValue = rows[rows.length - 1].factorF;
+
+      if (state.directCostBaht === null) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = 'var(--surface-subtle)';
+        alertBox.style.border = '1px solid var(--border)';
+        alertBox.style.color = 'var(--muted)';
+        alertBox.innerHTML = `ℹ️ วงเงินค่างานต้นทุนสูงสุดที่กำหนดในตารางนี้: <strong>ไม่เกิน ${currentLimit}.00 ล้านบาท</strong>`;
+      } else {
+        const costInM = state.directCostBaht / 1e6;
+        if (costInM > currentLimit) {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = 'var(--warning-bg)';
+          alertBox.style.border = '1px solid #f59e0b';
+          alertBox.style.color = 'var(--warning)';
+          alertBox.innerHTML = `⚠️ <strong>ค่างานต้นทุนเกินช่วงวงเงินอ้างอิง:</strong> ค่างาน ${costInM.toFixed(4)} ล้านบาท เกินกว่าวงเงินควบคุมสูงสุด ${currentLimit}.00 ล้านบาท ระบบจะใช้ค่า Factor F ของช่วงสูงสุด (<strong>${maxFactorValue.toFixed(4)}</strong>) ในการคำนวณราคากลางตามเกณฑ์ของกรมบัญชีกลาง`;
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = 'var(--success-bg)';
+          alertBox.style.border = '1px solid #10b981';
+          alertBox.style.color = 'var(--success)';
+          alertBox.innerHTML = `✅ <strong>อยู่ในช่วงวงเงินอ้างอิง:</strong> ค่างาน ${costInM.toFixed(4)} ล้านบาท อยู่ในเกณฑ์ไม่เกิน ${currentLimit}.00 ล้านบาท สามารถคำนวณได้อย่างถูกต้อง`;
+        }
+      }
+
+      renderReferenceTables(calc);
+
+      const emptyEl = document.getElementById('emptyResultState');
+      const activeEl = document.getElementById('activeResultContainer');
+
+      if (!calc) {
+        emptyEl.style.display = 'block';
+        activeEl.style.display = 'none';
+        document.getElementById('a4InterpDetail').innerHTML = 'กรุณากรอกค่างานต้นทุนเพื่อแสดงขั้นตอนการคำนวณค่า Factor F';
+        document.getElementById('a4RowDirectCost').textContent = '0.00 บาท';
+        document.getElementById('a4RowFactorNoVat').textContent = '0.0000';
+        document.getElementById('a4RowCostNoVat').textContent = '0.00 บาท';
+        document.getElementById('a4RowFactorF').innerHTML = '<strong>0.0000</strong>';
+        document.getElementById('a4RowOverhead').textContent = '0.00 บาท';
+        document.getElementById('a4RowTotalCost').textContent = '0.00 บาท';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      activeEl.style.display = 'block';
+
+      const totalCost = calc.A * calc.factorF;
+      const costNoVat = calc.A * calc.factorNoVat;
+      const overheadCost = totalCost - calc.A;
+
+      // Update KPIs
+      document.getElementById('kpiCostBaht').textContent = `${fmtCurrency(calc.A)} บาท`;
+      document.getElementById('kpiCostMillion').textContent = `${(calc.A / 1e6).toLocaleString('th-TH', { minimumFractionDigits: 4, maximumFractionDigits: 6 })} ล้านบาท`;
+      document.getElementById('kpiFactorF').textContent = fmtFactor(calc.factorF);
+      document.getElementById('kpiFactorNoVat').textContent = `รวมในรูป Factor (ไม่รวม VAT): ${fmtFactor(calc.factorNoVat)}`;
+      document.getElementById('kpiTotalBaht').textContent = `${fmtCurrency(totalCost)} บาท`;
+
+      // Update Interpolation Steps
+      const stepsList = document.getElementById('interpStepsList');
+      const a4InterpDetail = document.getElementById('a4InterpDetail');
+
+      if (calc.mode === 'MIN_BOUND') {
+        const minM = rows[0].costM;
+        const msg = `
+          <li>ค่างานต้นทุน (A) = <strong>${fmtCurrency(calc.A)} บาท</strong> (${(calc.A / 1e6).toFixed(6)} ล้านบาท)</li>
+          <li>ค่างานต้นทุนมีค่าไม่เกินเกณฑ์ต่ำสุดของตาราง (≤ ${minM} ล้านบาท) จึงใช้ค่า Factor F จากตารางโดยตรง = <strong>${fmtFactor(calc.factorF)}</strong></li>
+        `;
+        stepsList.innerHTML = msg;
+        a4InterpDetail.innerHTML = `<ul style="margin:0; padding-left:18px;">${msg}</ul>`;
+      } else if (calc.mode === 'EXACT') {
+        const msg = `
+          <li>ค่างานต้นทุน (A) = <strong>${fmtCurrency(calc.A)} บาท</strong> ตรงกับเกณฑ์ในตารางพอดี (${(calc.A / 1e6).toFixed(2)} ล้านบาท)</li>
+          <li>ใช้ค่า Factor F จากตารางโดยตรง = <strong>${fmtFactor(calc.factorF)}</strong> (ไม่ต้องเทียบบัญญัติไตรยางศ์)</li>
+        `;
+        stepsList.innerHTML = msg;
+        a4InterpDetail.innerHTML = `<ul style="margin:0; padding-left:18px;">${msg}</ul>`;
+      } else if (calc.mode === 'MAX_BOUND') {
+        const maxM = rows[rows.length - 1].costM;
+        const msg = `
+          <li>ค่างานต้นทุน (A) = <strong>${fmtCurrency(calc.A)} บาท</strong> เกินเกณฑ์สูงสุดของหน้าตารางที่แนบมา (${maxM} ล้านบาท)</li>
+          <li>ระบบอ้างอิงค่าสูงสุดในตาราง = <strong>${fmtFactor(calc.factorF)}</strong> (หากเกินช่วงตารางหน้า 1/12 โปรดตรวจสอบตารางช่วงถัดไปของกรมบัญชีกลาง)</li>
+        `;
+        stepsList.innerHTML = msg;
+        a4InterpDetail.innerHTML = `<ul style="margin:0; padding-left:18px;">${msg}</ul>`;
+      } else if (calc.mode === 'INTERPOLATED') {
+        const { A, B, C, D, E, rawFactorF, factorF } = calc;
+        const msg = `
+          <li><strong>A (ค่างานต้นทุนที่คำนวณ):</strong> ${fmtCurrency(A)} บาท</li>
+          <li><strong>B (ค่างานต้นทุนเกณฑ์ต่ำ):</strong> ${fmtCurrency(B)} บาท → <strong>D (Factor F ของ B):</strong> ${fmtFactor(D)}</li>
+          <li><strong>C (ค่างานต้นทุนเกณฑ์สูง):</strong> ${fmtCurrency(C)} บาท → <strong>E (Factor F ของ C):</strong> ${fmtFactor(E)}</li>
+          <li><strong>แทนค่าสูตร:</strong> ${fmtFactor(D)} − [ ((${fmtFactor(D)} − ${fmtFactor(E)}) × (${fmtCurrency(A)} − ${fmtCurrency(B)})) / (${fmtCurrency(C)} − ${fmtCurrency(B)}) ]</li>
+          <li><strong>ผลลัพธ์ก่อนปัดเศษ:</strong> ${rawFactorF.toFixed(6)} → <strong>ปัดเศษทศนิยม 4 ตำแหน่ง ได้ Factor F = ${fmtFactor(factorF)}</strong></li>
+        `;
+        stepsList.innerHTML = msg;
+        a4InterpDetail.innerHTML = `
+          <div style="margin-bottom:4px;"><strong>สูตรการคำนวณ:</strong> Factor F = D − [ ((D − E) × (A − B)) / (C − B) ]</div>
+          <ul style="margin:0; padding-left:18px;">${msg}</ul>
+        `;
+      }
+
+      // Update A4 Table Rows
+      document.getElementById('a4RowDirectCost').textContent = `${fmtCurrency(calc.A)} บาท`;
+      document.getElementById('a4RowFactorNoVat').textContent = fmtFactor(calc.factorNoVat);
+      document.getElementById('a4RowCostNoVat').textContent = `${fmtCurrency(costNoVat)} บาท`;
+      document.getElementById('a4RowFactorF').innerHTML = `<strong>${fmtFactor(calc.factorF)}</strong>`;
+      document.getElementById('a4RowOverhead').textContent = `${fmtCurrency(overheadCost)} บาท`;
+      document.getElementById('a4RowTotalCost').textContent = `${fmtCurrency(totalCost)} บาท`;
+    }
+
+    // Event Listeners
+    document.querySelectorAll('#categoryGroup .cat-option').forEach(label => {
+      label.addEventListener('click', () => {
+        document.querySelectorAll('#categoryGroup .cat-option').forEach(l => l.classList.remove('active'));
+        label.classList.add('active');
+        const radio = label.querySelector('input[type="radio"]');
+        radio.checked = true;
+        state.category = radio.value;
+
+        const rainGroup = document.getElementById('roadRainGroup');
+        rainGroup.style.display = state.category === 'road' ? 'block' : 'none';
+
+        updateCalculationUI();
+      });
+    });
+
+    document.querySelectorAll('#roadRainGroup .sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#roadRainGroup .sub-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.roadColumn = btn.getAttribute('data-col');
+        updateCalculationUI();
+      });
+    });
+
+    const costInput = document.getElementById('directCostInput');
+    costInput.addEventListener('input', (e) => {
+      const raw = e.target.value.replace(/,/g, '').trim();
+      if (raw === '') {
+        state.directCostBaht = null;
+      } else {
+        const parsed = parseFloat(raw);
+        state.directCostBaht = (!isNaN(parsed) && parsed > 0) ? parsed : null;
+      }
+      updateCalculationUI();
+    });
+
+    costInput.addEventListener('blur', (e) => {
+      if (state.directCostBaht !== null) {
+        e.target.value = fmtCurrency(state.directCostBaht);
+      }
+    });
+
+    costInput.addEventListener('focus', (e) => {
+      if (state.directCostBaht !== null) {
+        e.target.value = String(state.directCostBaht);
+      }
+    });
+
+    // PDF Download (A4 Portrait)
+    document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+      const element = document.getElementById('a4ReportSheet');
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Factor_F_Calculation_${state.category}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      if (window.html2pdf) {
+        window.html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    });
+
+    document.getElementById('printA4Btn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initialize Date & Initial Render
+    document.getElementById('a4CalcDate').textContent = new Date().toLocaleDateString('th-TH', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    updateCalculationUI();
+  </script>
+</body>
+</html>
