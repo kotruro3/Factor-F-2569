@@ -1006,6 +1006,8 @@
             <div class="formula-equation">
               สูตร: Factor F = D − [ ((D − E) × (A − B)) / (C − B) ]
             </div>
+            <!-- Dynamic SVG graph to present ratio comparison visually -->
+            <div id="screenInterpSvgContainer" style="margin-bottom: 16px; display: flex; justify-content: center;"></div>
             <ul class="step-list" id="interpStepsList"></ul>
           </div>
         </div>
@@ -1417,6 +1419,83 @@
       return null;
     }
 
+    // Dynamic SVG graph to represent interpolation visually in a very compact form
+    function generateInterpolationSvg(calc, strokeColor) {
+      if (!calc || calc.mode !== 'INTERPOLATED') {
+        return '';
+      }
+
+      const { A, B, C, D, E, factorF } = calc;
+      const pct = (A - B) / (C - B);
+
+      // SVG Dimensions
+      const w = 400;
+      const h = 110;
+      const paddingLeft = 65;
+      const paddingRight = 45;
+      const paddingTop = 15;
+      const paddingBottom = 25;
+
+      const graphWidth = w - paddingLeft - paddingRight;
+      const graphHeight = h - paddingTop - paddingBottom;
+
+      // Coordinate mappings
+      const xB = paddingLeft;
+      const yB = paddingTop; // Low cost has higher Factor F (top)
+
+      const xC = paddingLeft + graphWidth;
+      const yC = paddingTop + graphHeight; // High cost has lower Factor F (bottom)
+
+      // Active Point A
+      const xA = xB + pct * graphWidth;
+      const yA = yB + pct * graphHeight;
+
+      const labelB_M = `${(B/1e6).toFixed(1)}M`;
+      const labelC_M = `${(C/1e6).toFixed(1)}M`;
+      const labelA_Baht = `${(A/1e6).toFixed(3)}M`;
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: auto; font-family: var(--font); background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px;">
+          <!-- Grid lines -->
+          <line x1="${xB}" y1="${yB}" x2="${xC}" y2="${yB}" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="${xC}" y1="${yB}" x2="${xC}" y2="${yC}" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="${xB}" y1="${yC}" x2="${xC}" y2="${yC}" stroke="#f1f5f9" stroke-width="1" />
+
+          <!-- Coordinate Axes -->
+          <line x1="${paddingLeft - 8}" y1="${yC}" x2="${w - paddingRight + 8}" y2="${yC}" stroke="#475569" stroke-width="1.2" />
+          <line x1="${paddingLeft}" y1="${paddingTop - 8}" x2="${paddingLeft}" y2="${yC + 6}" stroke="#475569" stroke-width="1.2" />
+
+          <!-- Slope (interpolation range) -->
+          <line x1="${xB}" y1="${yB}" x2="${xC}" y2="${yC}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2" />
+
+          <!-- Projection help lines -->
+          <line x1="${paddingLeft}" y1="${yA}" x2="${xA}" y2="${yA}" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="2 2" />
+          <line x1="${xA}" y1="${yC}" x2="${xA}" y2="${yA}" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="2 2" />
+
+          <!-- Boundary point B -->
+          <circle cx="${xB}" cy="${yB}" r="3.5" fill="#475569" />
+          <text x="${xB - 5}" y="${yB + 4}" font-size="9.5" fill="#334155" font-weight="600" text-anchor="end">D: ${D.toFixed(4)}</text>
+          <text x="${xB}" y="${yC + 14}" font-size="9.5" fill="#475569" text-anchor="middle">B: ${labelB_M}</text>
+
+          <!-- Boundary point C -->
+          <circle cx="${xC}" cy="${yC}" r="3.5" fill="#475569" />
+          <text x="${xC + 6}" y="${yC + 4}" font-size="9.5" fill="#334155" text-anchor="start">E: ${E.toFixed(4)}</text>
+          <text x="${xC}" y="${yC + 14}" font-size="9.5" fill="#475569" text-anchor="middle">C: ${labelC_M}</text>
+
+          <!-- Active value projection point A -->
+          <circle cx="${xA}" cy="${yA}" r="5" fill="${strokeColor}" />
+          <circle cx="${xA}" cy="${yA}" r="8" fill="none" stroke="${strokeColor}" stroke-width="1" opacity="0.5">
+            <animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite" />
+          </circle>
+
+          <!-- Active Labels -->
+          <text x="${paddingLeft - 5}" y="${yA + 4}" font-size="10.5" fill="${strokeColor}" font-weight="700" text-anchor="end">${factorF.toFixed(4)}</text>
+          <text x="${xA}" y="${yC - 4}" font-size="9" fill="${strokeColor}" font-weight="700" text-anchor="middle">${labelA_Baht}</text>
+          <text x="${xA}" y="${yC + 14}" font-size="10.5" fill="${strokeColor}" font-weight="700" text-anchor="middle">A</text>
+        </svg>
+      `;
+    }
+
     // Render Reference Tables on both screen and Page 2 PDF
     function renderReferenceTables(calcResult) {
       const catData = FACTOR_TABLES[state.category];
@@ -1600,7 +1679,31 @@
       }
 
       stepsList.innerHTML = stepHtml;
-      a4StepsBlock.innerHTML = `<ul style="margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.45;">${stepHtml}</ul>`;
+
+      // Render the SVG charts dynamically
+      const themeColors = { road: '#059669', building: '#1d4ed8', bridge: '#d97706' };
+      const activeColor = themeColors[state.category];
+      const svgHtml = generateInterpolationSvg(calc, activeColor);
+
+      const screenSvgContainer = document.getElementById('screenInterpSvgContainer');
+      if (screenSvgContainer) {
+        screenSvgContainer.innerHTML = svgHtml;
+      }
+
+      if (calc.mode === 'INTERPOLATED' && svgHtml) {
+        a4StepsBlock.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; width: 100%;">
+            <div style="width: 58%; flex-shrink: 0;">
+              <ul style="margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.4;">${stepHtml}</ul>
+            </div>
+            <div style="width: 40%; flex-shrink: 0; display: flex; justify-content: center;">
+              ${svgHtml}
+            </div>
+          </div>
+        `;
+      } else {
+        a4StepsBlock.innerHTML = `<ul style="margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.45;">${stepHtml}</ul>`;
+      }
 
       // Update Page 1 table fields
       document.getElementById('p1_direct_cost').textContent = `${fmtCurrency(calc.A)} บาท`;
